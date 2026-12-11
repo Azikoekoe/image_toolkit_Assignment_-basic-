@@ -65,7 +65,10 @@ def green_screen(foreground, background, tolerance=80):
     Raises
         ValueError if the two images do not have the same shape.
     """
-    raise NotImplementedError
+    if foreground.shape != background.shape:
+        raise ValueError("Foreground and background must have the same shape.")
+    mask = colour_mask(foreground, (0, 255, 0), tolerance)
+    return np.where(mask[:, :, None], background, foreground)
 
 
 def bounding_box(mask):
@@ -79,7 +82,15 @@ def bounding_box(mask):
         Example: a mask with True only at row 2, column 3 gives (2, 2, 3, 3).
         None if the mask contains no True value.
     """
-    raise NotImplementedError
+    if not mask.any():
+        return None
+    rows = np.any(mask, axis=1)
+    cols = np.any(mask, axis=0)
+    top = np.argmax(rows)
+    bottom = len(rows) - 1 - np.argmax(rows[::-1])
+    left = np.argmax(cols)
+    right = len(cols) - 1 - np.argmax(cols[::-1])
+    return (int(top), int(bottom), int(left), int(right))
 
 
 def posterize(image, levels):
@@ -109,4 +120,12 @@ def posterize(image, levels):
     Raises
         ValueError if levels is smaller than 2 or larger than 256.
     """
-    raise NotImplementedError
+    if levels < 2 or levels > 256:
+        raise ValueError("levels must be integer greater than 1 and less than 257")
+
+    step = 256 // levels
+    v = np.arange(256)
+    band = v // step
+    band = np.minimum(band, levels - 1)
+    table = (band * step).astype(np.uint8)
+    return table[image]
