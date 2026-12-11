@@ -17,7 +17,8 @@ def threshold(grey, level):
     Returns
         A new bool array of shape (h, w): True where the value is at least level (>=), False elsewhere.
     """
-    raise NotImplementedError
+    
+    return grey >= level
 
 
 def colour_mask(image, colour, tolerance):
@@ -32,7 +33,11 @@ def colour_mask(image, colour, tolerance):
         (|red - colour[0]| <= tolerance and the same for green and blue). tolerance 0 selects exactly that colour.
         Watch out: subtracting uint8 values wraps around.
     """
-    raise NotImplementedError
+
+    differences = np.abs(image.astype(np.int16) - colour)
+    selected_pixels = (differences <= tolerance).all(axis=-1)
+
+    return selected_pixels
 
 
 def apply_mask(image, mask, colour):
@@ -48,7 +53,13 @@ def apply_mask(image, mask, colour):
     Raises
         ValueError if mask does not have the shape (h, w) of the image.
     """
-    raise NotImplementedError
+    if image.shape[:2] != mask.shape:
+        raise ValueError("Mask has to have the same shape (h, w) as the image")
+    
+    result = image.copy()
+    result[mask] = colour
+
+    return result
 
 
 def green_screen(foreground, background, tolerance=80):
