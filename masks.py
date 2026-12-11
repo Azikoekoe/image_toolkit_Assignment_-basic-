@@ -67,7 +67,9 @@ def green_screen(foreground, background, tolerance=80):
     """
     if foreground.shape != background.shape:
         raise ValueError("Foreground and background must have the same shape.")
+    
     mask = colour_mask(foreground, (0, 255, 0), tolerance)
+
     return np.where(mask[:, :, None], background, foreground)
 
 
@@ -84,12 +86,14 @@ def bounding_box(mask):
     """
     if not mask.any():
         return None
+    
     rows = np.any(mask, axis=1)
     cols = np.any(mask, axis=0)
     top = np.argmax(rows)
     bottom = len(rows) - 1 - np.argmax(rows[::-1])
     left = np.argmax(cols)
     right = len(cols) - 1 - np.argmax(cols[::-1])
+
     return (int(top), int(bottom), int(left), int(right))
 
 
@@ -128,4 +132,5 @@ def posterize(image, levels):
     band = v // step
     band = np.minimum(band, levels - 1)
     table = (band * step).astype(np.uint8)
+    
     return table[image]
