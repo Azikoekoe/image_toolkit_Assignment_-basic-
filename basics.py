@@ -18,7 +18,7 @@ def to_float(image):
         A new float64 array with the SAME shape as image: every value divided by 255
         (0 -> 0.0, 255 -> 1.0, 51 -> 0.2).
     """
-    raise NotImplementedError
+    return image / 255.0
 
 
 def to_uint8(image):
@@ -30,7 +30,7 @@ def to_uint8(image):
         A new uint8 array with the SAME shape as image. Values below 0.0 are first set to 0.0, values above 1.0
         to 1.0 (clip); then multiply by 255 and round with np.round (0.5 -> 128, 1.0 -> 255, -0.3 -> 0, 7.0 -> 255).
     """
-    raise NotImplementedError
+    return np.round(np.clip(image, 0.0, 1.0) * 255).astype(np.uint8)
 
 
 def to_grey(image):
@@ -43,7 +43,8 @@ def to_grey(image):
         grey = 0.299 * red + 0.587 * green + 0.114 * blue, rounded with np.round.
         Example: the pixel (255, 255, 255) becomes 255, the pixel (255, 0, 0) becomes 76.
     """
-    raise NotImplementedError
+    grey = 0.299 * image[:, :, 0] + 0.587 * image[:, :, 1] + 0.114 * image[:, :, 2]
+    return np.round(grey).astype(np.uint8)
 
 
 def crop(image, top, left, height, width):
@@ -61,7 +62,6 @@ def crop(image, top, left, height, width):
         fit completely inside the image (top + height > h or left + width > w).
     """
     raise NotImplementedError
-
 
 def flip(image, direction):
     """Mirror the image.
