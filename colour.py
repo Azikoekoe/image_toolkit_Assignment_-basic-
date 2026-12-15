@@ -24,7 +24,8 @@ def adjust_brightness(image, amount):
     Returns
         A new uint8 array, same shape: new = old + amount, clipped to 0 - 255 (250 + 10 -> 255, 5 - 10 -> 0).
     """
-    raise NotImplementedError
+    anti_overflow = np.array(image, dtype=np.int16)
+    return np.array(np.clip((anti_overflow + amount), 0, 255), dtype=np.uint8)
 
 
 def adjust_contrast(image, factor):
@@ -37,7 +38,11 @@ def adjust_contrast(image, factor):
         A new uint8 array, same shape: new = 128 + factor * (old - 128), rounded with np.round and clipped to
         0 - 255. Example with factor 2: 128 -> 128, 150 -> 172, 200 -> 255, 50 -> 0.
     """
-    raise NotImplementedError
+    if factor < 0:
+        raise ValueError("factor moet minstens 0 zijn.")
+
+    anti_overflow = np.array(image, dtype=np.int16)
+    return np.array(np.clip((128 + factor * (anti_overflow - 128)), 0, 255), dtype=np.uint8)
 
 
 def invert(image):
@@ -48,7 +53,7 @@ def invert(image):
     Returns
         A new uint8 array, same shape: new = 255 - old (0 -> 255, 255 -> 0, 100 -> 155).
     """
-    raise NotImplementedError
+    return 255 - image
 
 
 def gamma(image, g):
