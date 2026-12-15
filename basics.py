@@ -61,7 +61,16 @@ def crop(image, top, left, height, width):
         ValueError if height or width is smaller than 1, if top or left is negative, or if the rectangle does not
         fit completely inside the image (top + height > h or left + width > w).
     """
-    raise NotImplementedError
+
+    h, w = image.shape[:2]
+    if height < 1 or width < 1:
+        raise ValueError("Height or width is smaller than 1.")
+    if top < 0 or left < 0:
+        raise ValueError("Top or left is negative.")
+    if top + height > h or left + width > w:
+        raise ValueError("The rectangle does not fit inside the image.")
+    return image[top:top+height, left:left+width].copy()
+
 
 def flip(image, direction):
     """Mirror the image.
@@ -75,7 +84,12 @@ def flip(image, direction):
     Raises
         ValueError for any other direction.
     """
-    raise NotImplementedError
+    if direction == 'horizontal':
+        return image[:, ::-1].copy()
+    elif direction == 'vertical':
+        return image[::-1].copy()
+    else:
+        raise ValueError("Invalid direction.")
 
 
 def rotate90(image):
@@ -91,7 +105,10 @@ def rotate90(image):
                                               [6, 3]]
         Do not use np.rot90: combine a transpose (swap the first two axes) and a flip.
     """
-    raise NotImplementedError
+    if image.ndim == 3:
+        return np.transpose(flip(image, 'vertical'), (1, 0, 2))
+    else:
+        return np.transpose(flip(image, 'vertical'), (1, 0))
 
 
 def thumbnail(image, factor):
@@ -106,7 +123,10 @@ def thumbnail(image, factor):
     Raises
         ValueError if factor is not an integer (e.g. 1.5) or is smaller than 1.
     """
-    raise NotImplementedError
+    if not isinstance(factor, int) or factor < 1:
+        raise ValueError("Factor must be an integer of at least 1.")
+    return image[::factor, ::factor].copy()
+    
 
 
 def side_by_side(left, right, gap=0):
@@ -121,4 +141,11 @@ def side_by_side(left, right, gap=0):
     Raises
         ValueError if the heights differ or if one image is colour and the other grey.
     """
-    raise NotImplementedError
+    if left.shape[0] != right.shape[0] or left.ndim != right.ndim:
+        raise ValueError("Both images must have the same height and colour format")
+    
+    if left.ndim == 3:
+        white = np.full((left.shape[0], gap, 3), 255, dtype=np.uint8)
+    else:
+        white = np.full((left.shape[0], gap), 255, dtype=np.uint8)
+    return np.concatenate((left, white, right), axis=1) 
