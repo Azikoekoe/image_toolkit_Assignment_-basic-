@@ -106,9 +106,9 @@ def rotate90(image):
         Do not use np.rot90: combine a transpose (swap the first two axes) and a flip.
     """
     if image.ndim == 3:
-        return np.transpose(flip(image, 'vertical'), (1, 0, 2))
+        return (np.transpose(flip(image, 'vertical'), (1, 0, 2))).copy()
     else:
-        return np.transpose(flip(image, 'vertical'), (1, 0))
+        return (np.transpose(flip(image, 'vertical'), (1, 0))).copy()
 
 
 def thumbnail(image, factor):
