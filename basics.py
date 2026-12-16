@@ -123,7 +123,7 @@ def thumbnail(image, factor):
     Raises
         ValueError if factor is not an integer (e.g. 1.5) or is smaller than 1.
     """
-    if not isinstance(factor, int) or factor < 1:
+    if not isinstance(factor, int) or factor < 1 or isinstance(factor, bool):
         raise ValueError("Factor must be an integer of at least 1.")
     return image[::factor, ::factor].copy()
     
