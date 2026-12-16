@@ -42,7 +42,8 @@ def adjust_contrast(image, factor):
         raise ValueError("factor moet minstens 0 zijn.")
 
     anti_overflow = np.array(image, dtype=np.int16)
-    return np.array(np.clip((128 + factor * (anti_overflow - 128)), 0, 255), dtype=np.uint8)
+    resultaat = np.clip(np.round(128 + factor * (anti_overflow - 128)), 0, 255)
+    return np.array(resultaat, dtype=np.uint8)
 
 
 def invert(image):
