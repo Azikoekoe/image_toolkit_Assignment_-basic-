@@ -44,7 +44,14 @@ def brightness_stats(grey):
         'std' is the population standard deviation (NumPy's default, ddof=0).
         Example: {'min': 3, 'max': 250, 'mean': 127.41, 'median': 126.0, 'std': 73.9}
     """
-    raise NotImplementedError
+    min = int(np.min(grey))
+    max = int(np.max(grey))
+    mean = round(float(np.mean(grey)), 2)
+    median = round(float(np.median(grey)), 2)
+    std = round(float(np.std(grey)), 2)
+
+    return {'min': min, 'max': max, 'mean': mean, 'median': median, 'std': std}
+
 
 
 def auto_contrast(image):
@@ -72,7 +79,15 @@ def difference(a, b):
     Raises
         ValueError if the shapes differ.
     """
-    raise NotImplementedError
+    if a.shape != b.shape:
+        raise ValueError("arrays must be the same shape")
+
+    a_anti_overflow = a.astype(np.float32)
+    b_anti_overflow = b.astype(np.float32)
+    absolute_difference_per_value = np.abs(a_anti_overflow - b_anti_overflow)
+    mean_absolute_difference = np.mean(absolute_difference_per_value)
+    rounded = round(float(mean_absolute_difference), 2)
+    return rounded
 
 
 def brightest_block(grey, size):
