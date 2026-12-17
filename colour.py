@@ -69,7 +69,10 @@ def gamma(image, g):
     Raises
         ValueError if g <= 0.
     """
-    raise NotImplementedError
+    if g <= 0:
+        raise ValueError("g moet groter zijn dan 0")
+
+    return np.array(np.round(255 * (image / 255) ** g), dtype=np.uint8)
 
 
 def tint(image, factors):
@@ -82,10 +85,13 @@ def tint(image, factors):
         A new uint8 array of shape (h, w, 3): new red = factor_red * old red, and so on for green and blue;
         rounded with np.round and clipped to 0 - 255. Use broadcasting, no loop over the pixels or the channels.
     """
-    raise NotImplementedError
+    
+    image_factored = np.round(image.astype(np.float16) * factors)
+    return np.clip(image_factored, 0, 255).astype(np.uint8)
 
 
-def sepia(image):
+
+def sepia(image): 
     """The sepia effect ('old photo') of a colour image.
 
     Parameters
@@ -98,7 +104,11 @@ def sepia(image):
         (the rows of the matrix SEPIA), rounded with np.round and clipped to 0 - 255.
         Example: the pixel (100, 100, 100) becomes (135, 120, 94). Use broadcasting, no loop over the pixels.
     """
-    raise NotImplementedError
+    sjabloon = np.zeros(image.shape)
+    sjabloon[:, :, 0] = np.clip(np.round(image[:,:, 0] * SEPIA[0, 0] + image[:,:,1] * SEPIA[0, 1] + image[:,:,2] * SEPIA[0, 2]), 0, 255) #nieuwe r waarde invullen in het sjabloon.
+    sjabloon[:, :, 1] = np.clip(np.round(image[:,:, 0] * SEPIA[1, 0] + image[:,:,1] * SEPIA[1, 1] + image[:,:,2] * SEPIA[1, 2]), 0, 255) #nieuwe g waarde invullen in het sjabloon.
+    sjabloon[:, :, 2] = np.clip(np.round(image[:,:, 0] * SEPIA[2, 0] + image[:,:,1] * SEPIA[2, 1] + image[:,:,2] * SEPIA[2, 2]), 0, 255) #nieuwe b waarde invullen in het sjabloon.
+    return sjabloon.astype(np.uint8)
 
 
 def blend(a, b, alpha):
@@ -112,4 +122,11 @@ def blend(a, b, alpha):
     Raises
         ValueError if the shapes differ or if alpha is smaller than 0 or larger than 1.
     """
-    raise NotImplementedError
+    if a.shape != b.shape:
+        raise ValueError("Both arrays need to be the same shape")
+    if not 0 <= alpha <= 1:
+        raise ValueError("alpha needs to be between 0 and 1")
+
+    return np.round(alpha * a + (1 - alpha) * b).astype(np.uint8)
+
+    
