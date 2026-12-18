@@ -74,7 +74,11 @@ def apply_recipe(image, steps):
     Rules
         The input image must not change. A loop over the steps is allowed (and needed).
     """
-    raise NotImplementedError
+    new_image = image.copy()
+    
+    for function, kwargs in steps:
+        new_image = function(new_image, **kwargs)    
+    return new_image
 
 
 def contact_sheet(images, columns, gap=4, background=255):
