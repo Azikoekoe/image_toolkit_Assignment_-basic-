@@ -119,7 +119,7 @@ def brightest_block(grey, size):
         ValueError if size < 1, or if the image is smaller than one block (size > h or size > w).
     """
     h, w = grey.shape
-    if size < 1:
+    if not isinstance(size, int) or isinstance(size, bool) or size < 1:
         raise ValueError("size must be an integer >= 1")
     if size > h or size > w:
         raise ValueError("size cannot be larger than the image dimensions")
