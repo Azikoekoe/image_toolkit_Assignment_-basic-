@@ -58,7 +58,13 @@ def auto_contrast(image):
         and the largest 255. A channel in which all values are equal (max == min) stays unchanged.
         Use keepdims or broadcasting, no loop over the channels.
     """
-    raise NotImplementedError
+    image_float = image.astype(np.float64)
+    min_value = np.min(image_float, axis=(0, 1), keepdims=True)
+    max_value = np.max(image_float, axis=(0, 1), keepdims=True)
+    range_values = max_value - min_value
+    range_safe_division = np.where(range_values == 0.0, 1.0, range_values)
+    image_contrasted = np.round((np.where(range_values == 0.0, image_float/255.0, image_float - min_value) / range_safe_division) * 255.0)
+    return image_contrasted.astype(np.uint8)
 
 
 def difference(a, b):
@@ -112,4 +118,17 @@ def brightest_block(grey, size):
     Raises
         ValueError if size < 1, or if the image is smaller than one block (size > h or size > w).
     """
-    raise NotImplementedError
+    h, w = grey.shape
+    if not isinstance(size, int) or isinstance(size, bool) or size < 1:
+        raise ValueError("size must be an integer >= 1")
+    if size > h or size > w:
+        raise ValueError("size cannot be larger than the image dimensions")
+
+    rows = h // size
+    columns = w // size
+    blocks = grey[:rows * size, :columns * size].reshape(rows, size, columns, size)
+    block_means = blocks.mean(axis=(1, 3))
+    highest_mean_index = np.argmax(block_means)
+    block_row, block_column = np.unravel_index(highest_mean_index, block_means.shape)
+    return (int(block_row), int(block_column))
+    
